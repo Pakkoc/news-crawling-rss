@@ -1,0 +1,7 @@
+"한국경제": "https://www.hankyung.com/feed/realestate",
+"매일경제": "https://www.mk.co.kr/rss/50300009/",
+"이투데이": "https://rss.etoday.co.kr/eto/land_news.xml",
+"부동산전문신문": "http://www.gbis.co.kr/?r=s183951&m=news&mod=rss&mid=18",
+"연합인포맥스": "https://news.einfomax.co.kr/rss/S1N17.xml",
+"이데일리": "http://rss.edaily.co.kr/realestate_news.xml",
+"MBN": "https://www.mbn.co.kr/rss/estate/"
