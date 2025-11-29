@@ -47,15 +47,12 @@ config = load_config()
 rss_url = config['rss_url']
 cafe_url = os.getenv('CAFE_URL', config.get('cafe_url', ''))
 posted_articles_file = config['posted_articles_file']
-# 계정 정보는 글 작성 시 랜덤으로 선택
-naver_accounts = config['naver_accounts']
+naver_account = config['naver_account']
 notice_board = config['notice_board']
 
-# 랜덤으로 네이버 계정 선택
-def select_random_account():
-    account = random.choice(naver_accounts)
-    print(f"선택된 계정: {account['id']}")
-    return account['id'], account['pw']
+# 네이버 계정 정보 가져오기
+def get_account():
+    return naver_account['id'], naver_account['pw']
 
 ###### 환경 설정 #########
 load_dotenv()
@@ -168,9 +165,9 @@ def extract_article(feed, max_articles = 5):
     return articles
 
 def login_naver(driver):
-    # 랜덤으로 계정 선택
-    id, pw = select_random_account()
-    
+    # 계정 정보 가져오기
+    id, pw = get_account()
+
     driver.get("http://naver.com")
     time.sleep(random.uniform(1.8, 2.2))
 
@@ -185,11 +182,8 @@ def login_naver(driver):
 
     login_submit = wait.until(EC.element_to_be_clickable((By.XPATH, '//*[@id="log.login"]')))
     login_submit.click()
-    time.sleep(random.uniform(1.5, 2.0))  # 대기 시간 단축
-    print(f"{id}의 로그인 진행 완료!")
-    
-    # 로그인한 계정 정보 반환
-    return id
+    time.sleep(random.uniform(1.5, 2.0))
+    print(f"로그인 완료!")
 
 def load_posted_articles():
     """이미 작성한 기사 목록을 로드"""
@@ -532,13 +526,13 @@ def main():
             driver = webdriver.Chrome(options=options)
 
             try:
-                # 네이버 로그인 (랜덤 계정 사용)
+                # 네이버 로그인
                 login_naver(driver)
                 time.sleep(random.uniform(1.0, 1.8))
 
                 driver.get(cafe_url)
                 time.sleep(random.uniform(1.0, 1.8))
-                
+
                 # 모든 새 기사 작성(중복 제외)
                 posted_count = 0
                 for i, article in enumerate(tqdm(new_articles, desc="기사 게시 중", unit="기사")):
@@ -548,31 +542,7 @@ def main():
                     except (KeyError, AttributeError) as e:
                         print(f"기사 {i+1}/{len(new_articles)} 작성 중: 제목 정보 없음 (속성 오류: {e})")
                         article_title = '제목 없음'
-                    
-                    # 각 기사마다 새로운 계정으로 로그인
-                    if i > 0:  # 첫 번째 기사는 이미 로그인되어 있음
-                        # 로그아웃
-                        try:
-                            driver.get("https://nid.naver.com/nidlogin.logout")
-                            time.sleep(random.uniform(2.0, 3.5))  # 대기 시간 단축
-                            
-                            # 새 계정으로 로그인
-                            login_naver(driver)
-                            time.sleep(random.uniform(3.0, 4.0))
-                            
-                            # 카페로 이동
-                            driver.get(cafe_url)
-                            time.sleep(random.uniform(1.0, 1.8))
-                        except Exception as e:
-                            print(f"계정 전환 중 오류 발생: {str(e)}")
-                            # 오류 발생 시 새 브라우저 세션 시작
-                            driver.quit()
-                            driver = webdriver.Chrome(options=options)
-                            login_naver(driver)
-                            time.sleep(random.uniform(1.0, 1.8))
-                            driver.get(cafe_url)
-                            time.sleep(random.uniform(1.0, 1.8))
-                    
+
                     success = post_article_to_cafe(article, driver)
                     
                     if success:
